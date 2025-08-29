@@ -103,6 +103,7 @@ async function loadPref(prefElement) {
         case 'SELECT':
         case 'color':
         case 'text':
+        case 'TEXTAREA':
             switch (name) {
                 case 'header.locale':
                     await populateLocale(prefElement);
@@ -130,6 +131,7 @@ async function savePref(prefElement) {
         case 'SELECT':
         case 'color':
         case 'text':
+        case 'TEXTAREA':
             switch (name) {
                 case 'header.locale':
                     rwhSettings.set('header.locale.user.selected', true);

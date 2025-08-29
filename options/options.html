@@ -39,6 +39,7 @@
     <div id="tabpanel">
         <ul role="tablist" id="tabList">
             <li id="headersTab" role="tab" aria-controls="headersPanel" aria-selected="true">Headers</li>
+            <li id="templatesTab" role="tab" aria-controls="templatesPanel" aria-selected="false">templates</li>
             <li id="aboutTab" role="tab" aria-controls="aboutPanel" aria-selected="false">About</li>
         </ul>
         <div id="tabcontent">
@@ -129,6 +130,24 @@
                     </div>
                 </fieldset>
             </div>
+
+
+            <div id="templatesPanel" role="tabpanel" aria-labelledby="templatesTab" aria-hidden="true">
+
+                <div class="vbox left" >
+
+                    <div class="hbox center">
+                        <label>
+                            reply template
+                            <textarea  id="replayTemplate" data-preference="header.reply.template"></textarea>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+
+
 
             <div id="aboutPanel" role="tabpanel" aria-labelledby="aboutTab" aria-hidden="true">
                 <div class="vbox center" style="margin-top: 30px">

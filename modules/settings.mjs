@@ -42,10 +42,11 @@ let keyTransSubjectPrefix = 'trans.subject.prefix';
 let keyCleanBlockQuoteColor = 'clean.blockquote.color';
 let keyCleanAllBlockQuoteColor = 'clean.blockquote.all.color';
 let keyCleanQuoteCharGreaterThan = 'clean.quote.char.greaterthan';
+let keyReplyTemplate = 'header.reply.template';
 
 let rwhDefaultSettings = {
     // Refer above constant headerLabelSeqStyleSettings
-    [keyHeaderLabelSeqStyle]: 1,
+    [keyHeaderLabelSeqStyle]: 0,
 
     [keyHeaderLocale]: 'en-US',
     [keyHeaderLocaleUserSelected]: false,
@@ -54,7 +55,7 @@ let rwhDefaultSettings = {
     [keyHeaderHtmlPrefixLineColor]: '#B5C4DF',
     [keyHeaderHtmlFontSize]: false,
     [keyHeaderHtmlFontSizeValue]: '11.5pt',
-    [keyTransSubjectPrefix]: true,
+    [keyTransSubjectPrefix]: false,
 
     // Date & Time
     // 0 - Locale date format
@@ -64,14 +65,15 @@ let rwhDefaultSettings = {
     // Time style
     // 0 - 12 hours AM/PM
     // 1 - 24 hours
-    [keyHeaderTimeFormat]: 0,
+    [keyHeaderTimeFormat]: 1,
 
     // Date header include timezone info
     [keyHeaderTimeZone]: true,
 
-    [keyCleanBlockQuoteColor]: true,
+    [keyCleanBlockQuoteColor]: false,
     [keyCleanAllBlockQuoteColor]: false,
-    [keyCleanQuoteCharGreaterThan]: true,
+    [keyCleanQuoteCharGreaterThan]: false,
+    [keyReplyTemplate]: "{{fromName}} さま\r\n  いつもお世話になっております。陳です\r\n\r\n以上です、よろしくお願いいたします。\r\n",
 }
 
 export async function get(key, fallback) {
@@ -128,6 +130,12 @@ export async function isIdentityEnabled(identityId) {
 export async function getHeaderLabelSeqStyle() {
     return await getInt(keyHeaderLabelSeqStyle);
 }
+
+
+export async function getReplyTemplate() {
+    return await get(keyReplyTemplate);
+}
+
 
 export async function getHeaderDateFormat() {
     return await getInt(keyHeaderDateFormat);

@@ -14,6 +14,7 @@ import * as rwhSettings from './settings.mjs';
 import * as rwhI18n from './headers-i18n.mjs';
 import * as rwhAccounts from './accounts.mjs';
 import * as rwhUtils from './utils.mjs';
+import mustache from './mustache.mjs';
 
 const positionBeforeEnd = 'beforeend';
 const positionAfterBegin = 'afterbegin';
@@ -124,24 +125,47 @@ class ReplyWithHeader {
         let result = { isModified: false };
         result.subject = await this._transformSubjectPrefix(this.#composeDetails.subject);
 
+        var needEscape = !this.isPlainText;
+
+        var headers = {
+            'from': await this._extractHeader('from', true, needEscape),
+            'to': await this._extractHeader('to', true, needEscape),
+            'cc': await this._extractHeader('cc', true, needEscape),
+            'date': await this._extractHeader('date', false, needEscape),
+            'reply-to': await this._extractHeader('reply-to', true, needEscape),
+            'subject': await this._transformSubjectPrefix(await this._extractHeader('subject', false, needEscape)),
+        }
+        rwhLogger.debug(headers);
+
         if (this.isPlainText) {
             rwhLogger.debug('Plain Text', this.plainTextBody);
             this.#text = this.plainTextBody;
-            result = Object.assign({}, result, await this._processPlainText());
+            result = Object.assign({}, result, await this._processPlainText(headers));
         } else {
             rwhLogger.debug('HTML Content', this.htmlBody);
             this.#document = rwhUtils.createDocumentFromString(this.htmlBody);
-            result = Object.assign({}, result, await this._processHtml());
+            result = Object.assign({}, result, await this._processHtml(headers));
         }
 
         // Apply it to message compose window
         rwhLogger.debug(result);
+        let replyTemplate = await rwhSettings.getReplyTemplate();
+        if(replyTemplate && replyTemplate.length > 0){
+            var templateContext = Object.assign({},headers);
+            templateContext["fromName"]= templateContext["from"].split(/<|\[|\&/)[0]
+            if(this.isPlainText){
+                result.plainTextBody = mustache.render(replyTemplate ,templateContext) + result.plainTextBody;
+            }
+            //TODO html reply template
+            
+        }
+
         messenger.compose.setComposeDetails(tab.id, result);
     }
 
     // So called private/internal methods
 
-    async _processHtml() {
+    async _processHtml(headers) {
         let targetNodeClassName = this.targetNodeClassName;
         let targetNode = this._getByClassName(targetNodeClassName);
         if (!targetNode) {
@@ -156,16 +180,6 @@ class ReplyWithHeader {
 
         let div = this._createElement('div');
         div.classList.add(targetNodeClassName);
-
-        var headers = {
-            'from': await this._extractHeader('from', true, true),
-            'to': await this._extractHeader('to', true, true),
-            'cc': await this._extractHeader('cc', true, true),
-            'date': await this._extractHeader('date', false, true),
-            'reply-to': await this._extractHeader('reply-to', true, true),
-            'subject': await this._transformSubjectPrefix(await this._extractHeader('subject', false, true)),
-        }
-        rwhLogger.debug(headers);
 
         let rwhHeaderString = await this._createHtmlHeaders(headers);
         rwhLogger.debug(rwhHeaderString);
@@ -206,16 +220,7 @@ class ReplyWithHeader {
         }
     }
 
-    async _processPlainText() {
-        var headers = {
-            'from': await this._extractHeader('from', true, false),
-            'to': await this._extractHeader('to', true, false),
-            'cc': await this._extractHeader('cc', true, false),
-            'date': await this._extractHeader('date', false, false),
-            'reply-to': await this._extractHeader('reply-to', true, false),
-            'subject': await this._transformSubjectPrefix(await this._extractHeader('subject', false, false)),
-        }
-        rwhLogger.debug(headers);
+    async _processPlainText(headers) {
 
         let rwhHeaders = await this._createPlainTextHeaders(headers);
         rwhLogger.debug(rwhHeaders);
@@ -233,8 +238,10 @@ class ReplyWithHeader {
             var lookupValues = new Array(
                 rwhI18n.i18n['wrote'][locale],
                 rwhI18n.i18n['wrote']['en-US'],
+                rwhI18n.i18n['wrote']['zh-CN'],
                 rwhI18n.i18n['originalMessage'][locale],
                 rwhI18n.i18n['originalMessage']['en-US'],
+                rwhI18n.i18n['originalMessage']['zh-CN'],
             );
             rwhLogger.debug('lookupValues -', lookupValues);
 
